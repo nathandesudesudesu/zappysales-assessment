@@ -76,6 +76,48 @@ Leave this terminal running while you use the app. Press `Ctrl + C` to stop both
 3. Click a row to open that user's profile and addresses
 4. Edit profile fields or add/edit/delete addresses — changes apply immediately (in-memory; resets when the backend restarts)
 
+### What to explore (assessment walkthrough)
+
+Once the app is running, here's a quick map of what was built and where to look — aligned with the assessment brief.
+
+#### Frontend — pages & flows
+
+| Page | URL | What to try |
+|------|-----|-------------|
+| **User list** | `/users` | Scan the table (name, email, address count). Click a row to drill in. Hit **Add user** to create a new account. |
+| **User detail** | `/users/:id` | Edit profile (email, first/last name) and save. Add, edit, or delete addresses inline. Use **Back to users** or the breadcrumb to return. |
+
+The core flow is **List → Detail → modify profile and/or addresses** — no modals hiding the 1-to-many relationship.
+
+#### Backend — API & structure
+
+- **In-memory store** — no database; data seeds on startup and persists until the backend restarts
+- **Layered Spring Boot app** — `Controller` → `Service` → in-memory store, with DTOs defining the API contract
+- **Two user response shapes** — summary for the list, full user + addresses for the detail page
+- **Nested address routes** — `/users/{userId}/addresses/{addressId}` mirrors the parent-child model in the UI
+
+Key files to skim: `UserController.java`, `UserService.java`, and the `dto/` folder.
+
+#### How this maps to the brief
+
+If it's helpful while reviewing, here are the areas from the assessment criteria and where they show up in this project:
+
+| Focus area | Where it lives in this build |
+|------------|------------------------------|
+| **Cleanness & lightness** | UI on `/users` and `/users/:id` — panel layout, spacing, kept minimal. Code organized under `pages/`, `components/`, `api/`, `theme/`. |
+| **Navigation** | List → detail via row click, with a back link and breadcrumb to return. Profile and addresses share one detail page rather than tabs or modals. |
+| **Frontend proficiency** | MUI for tables, forms, dialogs, and snackbars. TanStack Query + React Hook Form for data and form state. Layout stacks on smaller widths. |
+| **Pragmatism** | Separate list vs detail API shapes — summary with `addressCount` for the table, full `addresses[]` on the detail endpoint. |
+
+#### A quick path if you're short on time
+
+1. `/users` — seeded user list with name, email, and address counts
+2. `/users/3` (Priya) — profile and multiple addresses on one page
+3. Edit and save a profile field — snackbar feedback, change sticks on refresh
+4. Add or remove an address — address count on the list updates when you navigate back
+5. **Add user** — creates a new account and opens their detail page
+6. *(Optional)* `GET http://localhost:2026/api/users` — summary API response in the browser
+
 ### Optional — run frontend or backend separately
 
 ```bash and powershell
@@ -165,6 +207,7 @@ Base URL: `http://localhost:2026/api`
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/users` | List all users |
+| `POST` | `/users` | Create a new user |
 | `GET` | `/users/{userId}` | Get one user with addresses |
 | `PUT` | `/users/{userId}` | Update user profile |
 | `POST` | `/users/{userId}/addresses` | Add address |

@@ -1,11 +1,8 @@
 import {
   Box,
   Button,
-  Card,
-  CardContent,
   Stack,
   TextField,
-  Typography,
 } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -13,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { updateUser } from '../../api/users';
 import type { User, UserUpdatePayload } from '../../api/types';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { SectionPanel } from '../layout/SectionPanel';
 
 interface ProfileFormProps {
   user: User;
@@ -60,62 +58,53 @@ export function ProfileForm({ user }: ProfileFormProps) {
   });
 
   return (
-    <Card>
-      <CardContent>
-        <Typography variant="h5" gutterBottom>
-          Profile
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          Update the user&apos;s core account details.
-        </Typography>
-
-        <Box
-          component="form"
-          onSubmit={handleSubmit((data) => mutation.mutate(data))}
-        >
-          <Stack spacing={2}>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-              <TextField
-                label="First name"
-                fullWidth
-                {...register('firstName', { required: 'First name is required' })}
-                error={Boolean(errors.firstName)}
-                helperText={errors.firstName?.message}
-              />
-              <TextField
-                label="Last name"
-                fullWidth
-                {...register('lastName', { required: 'Last name is required' })}
-                error={Boolean(errors.lastName)}
-                helperText={errors.lastName?.message}
-              />
-            </Stack>
+    <SectionPanel
+      title="Profile"
+      subtitle="Update the user's core account details."
+    >
+      <Box component="form" onSubmit={handleSubmit((data) => mutation.mutate(data))}>
+        <Stack spacing={2.5}>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
             <TextField
-              label="Email"
-              type="email"
+              label="First name"
               fullWidth
-              {...register('email', {
-                required: 'Email is required',
-                pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: 'Enter a valid email address',
-                },
-              })}
-              error={Boolean(errors.email)}
-              helperText={errors.email?.message}
+              {...register('firstName', { required: 'First name is required' })}
+              error={Boolean(errors.firstName)}
+              helperText={errors.firstName?.message}
             />
-            <Box>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={!isDirty || mutation.isPending}
-              >
-                {mutation.isPending ? 'Saving...' : 'Save profile'}
-              </Button>
-            </Box>
+            <TextField
+              label="Last name"
+              fullWidth
+              {...register('lastName', { required: 'Last name is required' })}
+              error={Boolean(errors.lastName)}
+              helperText={errors.lastName?.message}
+            />
           </Stack>
-        </Box>
-      </CardContent>
-    </Card>
+          <TextField
+            label="Email"
+            type="email"
+            fullWidth
+            {...register('email', {
+              required: 'Email is required',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Enter a valid email address',
+              },
+            })}
+            error={Boolean(errors.email)}
+            helperText={errors.email?.message}
+          />
+          <Box>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={!isDirty || mutation.isPending}
+            >
+              {mutation.isPending ? 'Saving...' : 'Save profile'}
+            </Button>
+          </Box>
+        </Stack>
+      </Box>
+    </SectionPanel>
   );
 }

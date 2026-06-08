@@ -35,6 +35,12 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponse createUser(@Valid @RequestBody UserUpdateRequest request) {
+        return userService.createUser(request);
+    }
+
     @GetMapping("/{userId}")
     public UserResponse getUser(@PathVariable Long userId) {
         return userService.getUser(userId);

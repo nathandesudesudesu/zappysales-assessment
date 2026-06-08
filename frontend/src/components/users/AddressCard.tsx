@@ -4,8 +4,6 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import {
   Box,
   Button,
-  Card,
-  CardContent,
   Chip,
   Dialog,
   DialogActions,
@@ -13,6 +11,7 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  Paper,
   Stack,
   Typography,
 } from '@mui/material';
@@ -25,6 +24,7 @@ import {
 } from '../../api/users';
 import type { Address, AddressPayload } from '../../api/types';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { colors, radii } from '../../theme/palette';
 import { AddressForm } from './AddressForm';
 
 interface AddressCardProps {
@@ -35,15 +35,25 @@ interface AddressCardProps {
 }
 
 function formatAddress(address: Address) {
-  const lines = [
+  return [
     address.streetLine1,
     address.streetLine2,
     `${address.city}, ${address.state} ${address.postalCode}`,
     address.country,
   ].filter(Boolean);
-
-  return lines;
 }
+
+const cardSx = {
+  p: 2.5,
+  borderRadius: `${radii.lg}px`,
+  border: `1px solid ${colors.neutral.border}`,
+  bgcolor: colors.neutral.surface,
+  boxShadow: 'none',
+  transition: 'border-color 150ms ease',
+  '&:hover': {
+    borderColor: colors.neutral.borderStrong,
+  },
+};
 
 export function AddressCard({
   userId,
@@ -103,94 +113,119 @@ export function AddressCard({
 
   if (isEditing || isNew) {
     return (
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} gutterBottom>
-            {isNew ? 'New address' : 'Edit address'}
-          </Typography>
-          <AddressForm
-            initialValues={address}
-            isSubmitting={isSubmitting}
-            submitLabel={isNew ? 'Add address' : 'Save changes'}
-            onCancel={() => {
-              if (isNew) {
-                onCancelNew?.();
-              } else {
-                setIsEditing(false);
-              }
-            }}
-            onSubmit={(payload) => {
-              if (isNew) {
-                createMutation.mutate(payload);
-              } else {
-                updateMutation.mutate(payload);
-              }
-            }}
-          />
-        </CardContent>
-      </Card>
+      <Paper elevation={0} sx={{ ...cardSx, bgcolor: colors.neutral.canvas }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+          {isNew ? 'New address' : 'Edit address'}
+        </Typography>
+        <AddressForm
+          initialValues={address}
+          isSubmitting={isSubmitting}
+          submitLabel={isNew ? 'Add address' : 'Save changes'}
+          onCancel={() => {
+            if (isNew) {
+              onCancelNew?.();
+            } else {
+              setIsEditing(false);
+            }
+          }}
+          onSubmit={(payload) => {
+            if (isNew) {
+              createMutation.mutate(payload);
+            } else {
+              updateMutation.mutate(payload);
+            }
+          }}
+        />
+      </Paper>
     );
   }
 
   return (
     <>
-      <Card variant="outlined">
-        <CardContent>
-          <Stack
-            direction="row"
-            sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
-          >
-            <Box>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ alignItems: 'center', mb: 1 }}
+      <Paper elevation={0} sx={cardSx}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 28,
+                  height: 28,
+                  borderRadius: 1.5,
+                  bgcolor: colors.brand.soft,
+                  color: colors.brand.primary,
+                }}
               >
-                <LocationOnOutlinedIcon color="primary" fontSize="small" />
-                <Chip label={address!.label} size="small" color="primary" variant="outlined" />
-              </Stack>
-              {formatAddress(address!).map((line) => (
-                <Typography key={line} variant="body2" color="text.secondary">
-                  {line}
-                </Typography>
-              ))}
-            </Box>
-            <Stack direction="row" spacing={0.5}>
-              <IconButton
-                aria-label="Edit address"
-                onClick={() => setIsEditing(true)}
-                size="small"
-              >
-                <EditOutlinedIcon fontSize="small" />
-              </IconButton>
-              <IconButton
-                aria-label="Delete address"
-                onClick={() => setDeleteOpen(true)}
-                size="small"
-                color="error"
-              >
-                <DeleteOutlinedIcon fontSize="small" />
-              </IconButton>
+                <LocationOnOutlinedIcon sx={{ fontSize: 16 }} />
+              </Box>
+              <Chip label={address!.label} size="small" color="primary" />
             </Stack>
+            {formatAddress(address!).map((line) => (
+              <Typography
+                key={line}
+                variant="body2"
+                sx={{ color: colors.neutral.body, lineHeight: 1.6 }}
+              >
+                {line}
+              </Typography>
+            ))}
+          </Box>
+          <Stack direction="row" spacing={0.5}>
+            <IconButton
+              aria-label="Edit address"
+              onClick={() => setIsEditing(true)}
+              size="small"
+            >
+              <EditOutlinedIcon fontSize="small" />
+            </IconButton>
+            <IconButton
+              aria-label="Delete address"
+              onClick={() => setDeleteOpen(true)}
+              size="small"
+              sx={{
+                color: colors.status.error,
+                '&:hover': { bgcolor: colors.status.errorSoft },
+              }}
+            >
+              <DeleteOutlinedIcon fontSize="small" />
+            </IconButton>
           </Stack>
-        </CardContent>
-      </Card>
+        </Stack>
+      </Paper>
 
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
-        <DialogTitle>Delete address?</DialogTitle>
+        <DialogTitle sx={{ fontFamily: 'Poppins, sans-serif', fontWeight: 600 }}>
+          Delete address?
+        </DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText sx={{ color: colors.neutral.body }}>
             This will remove the {address!.label.toLowerCase()} address for this user.
             This action cannot be undone.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteOpen(false)}>Cancel</Button>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button
-            color="error"
+            onClick={() => setDeleteOpen(false)}
+            variant="outlined"
+            sx={{
+              color: colors.neutral.body,
+              borderColor: colors.neutral.borderDark,
+              borderWidth: 2,
+              '&:hover': { borderWidth: 2, borderColor: colors.neutral.borderStrong },
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
             variant="contained"
             onClick={() => deleteMutation.mutate()}
             disabled={deleteMutation.isPending}
+            sx={{
+              bgcolor: colors.status.error,
+              '&:hover': { bgcolor: '#d94b48' },
+            }}
           >
             {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
           </Button>

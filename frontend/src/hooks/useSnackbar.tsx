@@ -47,12 +47,18 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
         open={state.open}
         autoHideDuration={4000}
         onClose={() => setState((current) => ({ ...current, open: false }))}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
         <Alert
           severity={state.severity}
           variant="filled"
           onClose={() => setState((current) => ({ ...current, open: false }))}
+          sx={{
+            borderRadius: 2,
+            fontFamily: '"Poppins", sans-serif',
+            fontWeight: 500,
+            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.12)',
+          }}
         >
           {state.message}
         </Alert>

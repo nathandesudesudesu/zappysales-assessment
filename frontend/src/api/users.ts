@@ -15,6 +15,13 @@ export function fetchUser(userId: number): Promise<User> {
   return apiRequest<User>(`/users/${userId}`);
 }
 
+export function createUser(payload: UserUpdatePayload): Promise<User> {
+  return apiRequest<User>('/users', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export function updateUser(
   userId: number,
   payload: UserUpdatePayload,

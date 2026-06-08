@@ -1,11 +1,12 @@
 import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import {
   Alert,
-  Box,
   Breadcrumbs,
   Button,
   Link,
+  Paper,
   Skeleton,
   Stack,
   Typography,
@@ -15,8 +16,10 @@ import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { fetchUser } from '../api/users';
 import { AppLayout } from '../components/layout/AppLayout';
+import { SectionPanel } from '../components/layout/SectionPanel';
 import { AddressCard } from '../components/users/AddressCard';
 import { ProfileForm } from '../components/users/ProfileForm';
+import { colors, shadows } from '../theme/palette';
 
 export function UserDetailPage() {
   const { userId } = useParams();
@@ -39,11 +42,16 @@ export function UserDetailPage() {
 
   return (
     <AppLayout>
-      <Breadcrumbs sx={{ mb: 2 }}>
-        <Link component={RouterLink} underline="hover" color="inherit" to="/users">
+      <Breadcrumbs sx={{ mb: 2, '& .MuiTypography-root': { fontSize: '0.875rem' } }}>
+        <Link
+          component={RouterLink}
+          underline="hover"
+          to="/users"
+          sx={{ color: colors.neutral.muted, fontWeight: 500 }}
+        >
           Users
         </Link>
-        <Typography color="text.primary">
+        <Typography sx={{ color: colors.neutral.heading, fontWeight: 600 }}>
           {data ? `${data.firstName} ${data.lastName}` : 'Loading...'}
         </Typography>
       </Breadcrumbs>
@@ -52,7 +60,19 @@ export function UserDetailPage() {
         component={RouterLink}
         to="/users"
         startIcon={<ArrowBackIcon />}
-        sx={{ mb: 3 }}
+        variant="outlined"
+        sx={{
+          mb: 3,
+          color: colors.neutral.body,
+          borderColor: colors.neutral.borderDark,
+          borderWidth: 2,
+          bgcolor: colors.neutral.surface,
+          '&:hover': {
+            bgcolor: colors.neutral.canvas,
+            borderColor: colors.neutral.borderStrong,
+            borderWidth: 2,
+          },
+        }}
       >
         Back to users
       </Button>
@@ -67,33 +87,30 @@ export function UserDetailPage() {
 
       {data && (
         <Stack spacing={3}>
-          <Box>
-            <Typography variant="h4" gutterBottom>
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2.5, md: 3.5 },
+              borderRadius: 3,
+              boxShadow: shadows.panel,
+              background: `linear-gradient(135deg, ${colors.neutral.surface} 0%, ${colors.brand.soft} 100%)`,
+            }}
+          >
+            <Typography variant="h4" className="gradient-heading" gutterBottom>
               {data.firstName} {data.lastName}
             </Typography>
-            <Typography color="text.secondary">{data.email}</Typography>
-          </Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <EmailOutlinedIcon sx={{ fontSize: 18, color: colors.brand.primary }} />
+              <Typography sx={{ color: colors.neutral.label }}>{data.email}</Typography>
+            </Stack>
+          </Paper>
 
           <ProfileForm user={data} />
 
-          <Box>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-              sx={{
-                mb: 2,
-                justifyContent: 'space-between',
-                alignItems: { xs: 'stretch', sm: 'center' },
-              }}
-            >
-              <Box>
-                <Typography variant="h5" gutterBottom>
-                  Addresses
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  One user can have multiple addresses. Add, edit, or remove them here.
-                </Typography>
-              </Box>
+          <SectionPanel
+            title="Addresses"
+            subtitle="One user can have multiple addresses. Add, edit, or remove them here."
+            action={
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
@@ -102,8 +119,8 @@ export function UserDetailPage() {
               >
                 Add address
               </Button>
-            </Stack>
-
+            }
+          >
             <Stack spacing={2}>
               {showNewAddress && (
                 <AddressCard
@@ -114,7 +131,7 @@ export function UserDetailPage() {
               )}
 
               {data.addresses.length === 0 && !showNewAddress && (
-                <Alert severity="info">
+                <Alert severity="info" sx={{ border: `1px solid ${colors.brand.muted}44` }}>
                   No addresses yet. Add one to get started.
                 </Alert>
               )}
@@ -127,7 +144,7 @@ export function UserDetailPage() {
                 />
               ))}
             </Stack>
-          </Box>
+          </SectionPanel>
         </Stack>
       )}
     </AppLayout>
@@ -137,10 +154,9 @@ export function UserDetailPage() {
 function DetailSkeleton() {
   return (
     <Stack spacing={3}>
-      <Skeleton variant="text" width={280} height={48} />
-      <Skeleton variant="rounded" height={220} />
-      <Skeleton variant="rounded" height={160} />
-      <Skeleton variant="rounded" height={160} />
+      <Skeleton variant="rounded" height={120} sx={{ borderRadius: 3 }} />
+      <Skeleton variant="rounded" height={220} sx={{ borderRadius: 3 }} />
+      <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
     </Stack>
   );
 }

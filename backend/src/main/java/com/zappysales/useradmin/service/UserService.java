@@ -26,22 +26,22 @@ public class UserService {
 
     @PostConstruct
     void seedData() {
-        createUser("alice.chen@example.com", "Alice", "Chen", List.of(
+        persistUser("alice.chen@example.com", "Alice", "Chen", List.of(
                 address("Home", "742 Evergreen Terrace", null, "Springfield", "IL", "62704", "USA"),
                 address("Work", "100 Market Street", "Suite 400", "San Francisco", "CA", "94105", "USA")
         ));
-        createUser("marcus.johnson@example.com", "Marcus", "Johnson", List.of(
+        persistUser("marcus.johnson@example.com", "Marcus", "Johnson", List.of(
                 address("Home", "18 Oak Lane", null, "Austin", "TX", "73301", "USA")
         ));
-        createUser("priya.patel@example.com", "Priya", "Patel", List.of(
+        persistUser("priya.patel@example.com", "Priya", "Patel", List.of(
                 address("Home", "22 Lotus Court", "Apt 3B", "Seattle", "WA", "98101", "USA"),
                 address("Billing", "500 Pine Street", null, "Seattle", "WA", "98101", "USA"),
                 address("Work", "1200 Innovation Drive", null, "Bellevue", "WA", "98004", "USA")
         ));
-        createUser("diego.martinez@example.com", "Diego", "Martinez", List.of(
+        persistUser("diego.martinez@example.com", "Diego", "Martinez", List.of(
                 address("Home", "9 Calle Mayor", null, "Miami", "FL", "33101", "USA")
         ));
-        createUser("nina.kowalski@example.com", "Nina", "Kowalski", List.of());
+        persistUser("nina.kowalski@example.com", "Nina", "Kowalski", List.of());
     }
 
     public List<UserSummaryResponse> getAllUsers() {
@@ -53,6 +53,15 @@ public class UserService {
 
     public UserResponse getUser(Long userId) {
         return UserResponse.from(findUser(userId));
+    }
+
+    public UserResponse createUser(UserUpdateRequest request) {
+        return persistUser(
+                request.getEmail(),
+                request.getFirstName(),
+                request.getLastName(),
+                List.of()
+        );
     }
 
     public UserResponse updateUser(Long userId, UserUpdateRequest request) {
@@ -84,7 +93,7 @@ public class UserService {
         user.getAddresses().remove(address);
     }
 
-    private void createUser(String email, String firstName, String lastName, List<Address> addresses) {
+    private UserResponse persistUser(String email, String firstName, String lastName, List<Address> addresses) {
         Long userId = userIdSequence.incrementAndGet();
         List<Address> seededAddresses = new ArrayList<>();
         for (Address template : addresses) {
@@ -100,7 +109,9 @@ public class UserService {
             );
             seededAddresses.add(address);
         }
-        users.put(userId, new User(userId, email, firstName, lastName, seededAddresses));
+        User user = new User(userId, email, firstName, lastName, seededAddresses);
+        users.put(userId, user);
+        return UserResponse.from(user);
     }
 
     private Address address(String label, String streetLine1, String streetLine2,

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@300;400;700&family=Poppins:wght@400;500;600;700&display=swap');
 
 * {
   box-sizing: border-box;
@@ -11,4 +11,15 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+.app-canvas {
+  min-height: 100vh;
+}
+
+.gradient-heading {
+  background: linear-gradient(135deg, #9D85FF 0%, #6a45ff 55%, #9D85FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
