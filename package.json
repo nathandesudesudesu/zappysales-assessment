@@ -1,0 +1,13 @@
+{
+  "name": "zappysales-assessment",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n fe,be -c cyan,magenta \"npm run dev --prefix frontend\" \"npm run dev:be\"",
+    "dev:fe": "npm run dev --prefix frontend",
+    "dev:be": "cd backend && .\\mvnw.cmd spring-boot:run",
+    "install:all": "npm install && npm install --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
